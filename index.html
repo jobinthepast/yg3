@@ -42,8 +42,8 @@
   <!-- Language Switcher Buttons -->
   <div class="lang-switcher">
     <!-- The English button is set as 'active' by default -->
-    <button class="active" onclick="switchLanguage(this, 'english', 'us')">English (US)</button>
-    <button onclick="switchLanguage(this, 'chinese', 'cn')">Chinese (Mainland)</button>
+    <button onclick="switchLanguage(this, 'english', 'us')">English (US)</button>
+    <button class="active" onclick="switchLanguage(this, 'chinese', 'cn')">Chinese (Mainland)</button>
     <button onclick="switchLanguage(this, 'vietnamese', '')">Vietnamese</button>
   </div>
 
@@ -78,7 +78,7 @@
       widget.addEventListener("onCaptionConsumed", "onCaptionConsumed");
 
       // Process the initial query and load the first track [3]
-      widget.fetch(currentQuery, "english", "us");
+      widget.fetch(currentQuery, "chinese", "cn");
     }
 
     // Custom function to handle language switching, highlighting, and reloading
