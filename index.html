@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Personalized YouGlish Widget</title>
+  <style>
+    /* 1. Center the language buttons */
+    .lang-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 20px;
+      font-family: sans-serif;
+    }
+
+    .lang-switcher button {
+      padding: 10px 20px;
+      cursor: pointer;
+      background-color: #e0e0e0;
+      color: #333;
+      border: 2px solid transparent;
+      border-radius: 6px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .lang-switcher button:hover {
+      background-color: #d0d0d0;
+    }
+
+    /* 2. Highlight the current selected language */
+    .lang-switcher button.active {
+      background-color: #337ab7;
+      color: white;
+      border: 2px solid #286090;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Language Switcher Buttons -->
+  <div class="lang-switcher">
+    <!-- The English button is set as 'active' by default -->
+    <button class="active" onclick="switchLanguage(this, 'english', 'us')">English (US)</button>
+    <button onclick="switchLanguage(this, 'chinese', 'cn')">Chinese (Mainland)</button>
+    <button onclick="switchLanguage(this, 'vietnamese', '')">Vietnamese</button>
+  </div>
+
+  <!-- Your customized widget container -->
+  <a id="yg-widget-0" class="youglish-widget" data-query="great%20power" data-lang="english" data-components="8413" data-bkg-color="theme_light" rel="nofollow" href="https://youglish.com">Visit YouGlish.com</a>
+
+  <!-- YouGlish widget API script -->
+  <script async src="https://youglish.com/public/emb/widget.js" charset="utf-8"></script>
+
+  <script>
+    var widget;
+    var views = 0, curTrack = 0, totalTracks = 0;
+    var currentQuery = "";
+
+    // This function creates/retrieves the widget after the API code downloads
+    function onYouglishAPIReady() {
+      // Retrieve the widget object based on your custom <a> tag ID [1]
+      widget = new YG.Widget("yg-widget-0", {
+          width: 640,
+          //components: 9, // Standard UI components
+          components: 16475, // Standard UI components
+          events: {
+              'onFetchDone': onFetchDone,
+              'onVideoChange': onVideoChange,
+              'onCaptionConsumed': onCaptionConsumed
+          }
+      });
+
+      // Register event listeners [2]
+      widget.addEventListener("onFetchDone", "onFetchDone");
+      widget.addEventListener("onVideoChange", "onVideoChange");
+      widget.addEventListener("onCaptionConsumed", "onCaptionConsumed");
+
+      // Process the initial query and load the first track [3]
+      widget.fetch(currentQuery, "english", "us");
+    }
+
+    // Custom function to handle language switching, highlighting, and reloading
+    function switchLanguage(btnElement, lang, accent) {
+      // Remove the 'active' class from all buttons to remove the highlight
+      var buttons = document.querySelectorAll('.lang-switcher button');
+      buttons.forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+
+      // Add the 'active' class to the clicked button to highlight it
+      btnElement.classList.add('active');
+
+      if (widget) {
+        // Reset replay counters for the new language search [4]
+        views = 0;
+        curTrack = 0;
+        totalTracks = 0;
+
+        widget = new YG.Widget("yg-widget-0", {
+            width: 640,
+            //components: 9, // Standard UI components
+            components: 16475, // Standard UI components
+            events: {
+                'onFetchDone': onFetchDone,
+                'onVideoChange': onVideoChange,
+                'onCaptionConsumed': onCaptionConsumed
+            }
+        });
+
+        currentQuery = "";
+
+        // 3. Reload the embedded widget with the newly selected language [3]
+        if (accent) {
+          widget.fetch(currentQuery, lang, accent);
+        } else {
+          widget.fetch(currentQuery, lang);
+        }
+      }
+    }
+
+    // The API calls this method when the search is done [5]
+    function onFetchDone(event) {
+      //if (event.totalResult === 0) {
+      //  alert("No result found for this language.");
+      //} else {
+        totalTracks = event.totalResult;
+      //}
+    }
+
+    // The API calls this method when switching to a new video [6]
+    function onVideoChange(event) {
+      curTrack = event.trackNumber;
+      views = 0;
+    }
+
+    // The API calls this method when a caption is fully consumed to handle the 3x replay [7]
+    function onCaptionConsumed(event) {
+      if (++views < 3) {
+        widget.replay();
+      } else if (curTrack < totalTracks) {
+        widget.next();
+      }
+    }
+  </script>
+</body>
+</html>
